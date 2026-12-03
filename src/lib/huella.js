@@ -62,6 +62,7 @@ const datosMeta = () => {
 
 export function enviarHuella({ ref, nombre, telefono, email, atribucion = {}, datos = {} }) {
   try {
+    const pin = /(?:^|; )sup_ads=pinterest(?:;|$)/.test(document.cookie);
     const a = atribucion || {};
     fetch(URL_SISTEMA, {
       method: "POST",
@@ -81,8 +82,10 @@ export function enviarHuella({ ref, nombre, telefono, email, atribucion = {}, da
         nombre_norm: corto(normNombre(nombre), 120),
         campana: corto(a.utm_campaign, 200),
         anuncio: corto(a.utm_content, 200),
-        gclid: corto(a.gclid, 300),
-        fbclid: corto(a.fbclid, 500),
+        // Ultimo anuncio Pinterest: los clics viejos de Google y Meta van en datos, no en su columna
+        // (si no, la venta podria adjudicarseles).
+        gclid: pin ? null : corto(a.gclid, 300),
+        fbclid: pin ? null : corto(a.fbclid, 500),
         utm_source: corto(a.utm_source, 200),
         utm_medium: corto(a.utm_medium, 200),
         utm_campaign: corto(a.utm_campaign, 200),
@@ -90,7 +93,8 @@ export function enviarHuella({ ref, nombre, telefono, email, atribucion = {}, da
         utm_term: corto(a.utm_term, 200),
         pagina: corto(a.landing_url || location.href, 500),
         referrer: corto(a.referrer, 500),
-        datos: { ...datos, ...datosMeta(), ...(a.msclkid ? { msclkid: corto(a.msclkid, 300) } : {}),
+        datos: { ...datos, ...datosMeta(), ...(pin && a.gclid ? { gclid_previo: corto(a.gclid, 300) } : {}),
+          ...(pin && a.fbclid ? { fbclid_previo: corto(a.fbclid, 500) } : {}), ...(a.msclkid ? { msclkid: corto(a.msclkid, 300) } : {}),
           ...(a.gbraid ? { gbraid: corto(a.gbraid, 300) } : {}), ...(a.wbraid ? { wbraid: corto(a.wbraid, 300) } : {}),
           ...(a.ttclid ? { ttclid: corto(a.ttclid, 300) } : {}),
           ...(a.epik ? { epik: corto(a.epik, 500) } : {}) },
