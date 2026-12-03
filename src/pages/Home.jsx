@@ -267,9 +267,11 @@ export default function Home() {
     // trajo al lead. Si no vino de ads, queda solo el ref con el click_id.
     const refParts = [codigo];
     if (clickId && clickId !== codigo) refParts.push(clickId);
-    // Si el último anuncio fue de Pinterest va solo el epik (un gclid viejo le daría el lead a Google).
+    // Si el último anuncio fue de TikTok o Pinterest va solo su clic (un gclid viejo le daría el lead a Google).
     if (/(?:^|; )sup_ads=pinterest(?:;|$)/.test(document.cookie)) {
       if (attr.epik) refParts.push(`epik:${attr.epik}`);
+    } else if (/(?:^|; )sup_ads=tiktok(?:;|$)/.test(document.cookie)) {
+      if (attr.ttclid) refParts.push(`ttclid:${attr.ttclid}`);
     } else {
       if (attr.gclid) refParts.push(`gclid:${attr.gclid}`);
       if (attr.fbclid) refParts.push(`fbclid:${attr.fbclid}`);

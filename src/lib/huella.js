@@ -34,13 +34,15 @@ const canalDe = (a) => {
   const src = String(a.utm_source || "").toLowerCase();
   const med = String(a.utm_medium || "").toLowerCase();
   const pago = /cpc|ppc|paid|ads|cpm/.test(med);
-  // Si el ultimo anuncio fue de Pinterest, manda sobre un clic viejo de otra plataforma.
-  if (/(?:^|; )sup_ads=pinterest(?:;|$)/.test(document.cookie)) return "Pinterest Ads";
+  // Si el ultimo anuncio fue de TikTok o Pinterest, manda sobre un clic viejo de otra plataforma.
+  const ads = (document.cookie.match(/(?:^|; )sup_ads=([^;]+)/) || [])[1];
+  if (ads === "pinterest") return "Pinterest Ads";
+  if (ads === "tiktok") return "TikTok Ads";
   if (a.msclkid || (/bing|microsoft/.test(src) && pago)) return "Microsoft Ads (Bing)";
   if (a.gclid || a.gbraid || a.wbraid || (/google/.test(src) && pago)) return "Google Ads";
-  if (a.ttclid || (/tiktok/.test(src) && pago)) return "TikTok Ads";
-  // El epik solo vale si no hubo un anuncio posterior de otra plataforma (sup_ads).
-  if ((a.epik && !/(?:^|; )sup_ads=/.test(document.cookie)) || (/pinterest/.test(src) && pago)) return "Pinterest Ads";
+  // ttclid y epik solo valen si no hubo un anuncio posterior de otra plataforma (sup_ads).
+  if ((a.ttclid && !ads) || (/tiktok/.test(src) && pago)) return "TikTok Ads";
+  if ((a.epik && !ads) || (/pinterest/.test(src) && pago)) return "Pinterest Ads";
   if (/facebook|instagram|meta|^fb$|^ig$/.test(src) && pago) return "Meta Ads";
   // Instagram le agrega fbclid a cualquier link, tambien al de la bio: eso no es un anuncio.
   if (a.fbclid && (/social|organic/.test(med) || a.utm_content === "link_in_bio")) return "Redes (Instagram/Facebook)";
@@ -62,7 +64,7 @@ const datosMeta = () => {
 
 export function enviarHuella({ ref, nombre, telefono, email, atribucion = {}, datos = {} }) {
   try {
-    const pin = /(?:^|; )sup_ads=pinterest(?:;|$)/.test(document.cookie);
+    const pin = /(?:^|; )sup_ads=(tiktok|pinterest)(?:;|$)/.test(document.cookie);
     const a = atribucion || {};
     fetch(URL_SISTEMA, {
       method: "POST",
@@ -82,7 +84,7 @@ export function enviarHuella({ ref, nombre, telefono, email, atribucion = {}, da
         nombre_norm: corto(normNombre(nombre), 120),
         campana: corto(a.utm_campaign, 200),
         anuncio: corto(a.utm_content, 200),
-        // Ultimo anuncio Pinterest: los clics viejos de Google y Meta van en datos, no en su columna
+        // Ultimo anuncio TikTok o Pinterest: los clics viejos de Google y Meta van en datos, no en su columna
         // (si no, la venta podria adjudicarseles).
         gclid: pin ? null : corto(a.gclid, 300),
         fbclid: pin ? null : corto(a.fbclid, 500),
