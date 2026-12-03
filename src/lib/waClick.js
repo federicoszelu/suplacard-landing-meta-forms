@@ -46,8 +46,11 @@ export function urlWhatsAppConRef(texto, entryPoint) {
   const ref = nuevoRef();
   const a = atribucion();
 
+  // Si el último anuncio fue de TikTok o Pinterest no se graba en wa_clicks: capi-lead solo
+  // manda a Meta los ref que están ahí. La huella del sistema se guarda igual.
+  const otroAnuncio = /(?:^|; )sup_ads=(tiktok|pinterest)(?:;|$)/.test(document.cookie);
   try {
-    fetch(`${SUPABASE_URL}/rest/v1/wa_clicks`, {
+    if (!otroAnuncio) fetch(`${SUPABASE_URL}/rest/v1/wa_clicks`, {
       method: "POST",
       keepalive: true,
       headers: {

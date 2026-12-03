@@ -34,9 +34,13 @@ const canalDe = (a) => {
   const src = String(a.utm_source || "").toLowerCase();
   const med = String(a.utm_medium || "").toLowerCase();
   const pago = /cpc|ppc|paid|ads|cpm/.test(med);
+  // Si el ultimo anuncio fue de Pinterest, manda sobre un clic viejo de otra plataforma.
+  if (/(?:^|; )sup_ads=pinterest(?:;|$)/.test(document.cookie)) return "Pinterest Ads";
   if (a.msclkid || (/bing|microsoft/.test(src) && pago)) return "Microsoft Ads (Bing)";
   if (a.gclid || a.gbraid || a.wbraid || (/google/.test(src) && pago)) return "Google Ads";
   if (a.ttclid || (/tiktok/.test(src) && pago)) return "TikTok Ads";
+  // El epik solo vale si no hubo un anuncio posterior de otra plataforma (sup_ads).
+  if ((a.epik && !/(?:^|; )sup_ads=/.test(document.cookie)) || (/pinterest/.test(src) && pago)) return "Pinterest Ads";
   if (/facebook|instagram|meta|^fb$|^ig$/.test(src) && pago) return "Meta Ads";
   // Instagram le agrega fbclid a cualquier link, tambien al de la bio: eso no es un anuncio.
   if (a.fbclid && (/social|organic/.test(med) || a.utm_content === "link_in_bio")) return "Redes (Instagram/Facebook)";
@@ -88,7 +92,8 @@ export function enviarHuella({ ref, nombre, telefono, email, atribucion = {}, da
         referrer: corto(a.referrer, 500),
         datos: { ...datos, ...datosMeta(), ...(a.msclkid ? { msclkid: corto(a.msclkid, 300) } : {}),
           ...(a.gbraid ? { gbraid: corto(a.gbraid, 300) } : {}), ...(a.wbraid ? { wbraid: corto(a.wbraid, 300) } : {}),
-          ...(a.ttclid ? { ttclid: corto(a.ttclid, 300) } : {}) },
+          ...(a.ttclid ? { ttclid: corto(a.ttclid, 300) } : {}),
+          ...(a.epik ? { epik: corto(a.epik, 500) } : {}) },
       }),
     }).catch(() => {});
   } catch { /* nunca bloquear el envío */ }

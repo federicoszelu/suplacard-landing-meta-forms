@@ -42,6 +42,7 @@
     gbraid: 90, // clic de Google Ads en iPhone o apps (sin gclid)
     wbraid: 90,
     ttclid: 90, // clic de TikTok Ads
+    epik: 90, // clic de Pinterest Ads
     fbclid: 90,
     utm_source: 30,
     utm_medium: 30,
@@ -58,6 +59,7 @@
     if (p.get("msclkid") || (/bing|microsoft/.test(s) && pago)) return "bing";
     if (p.get("gclid") || p.get("gbraid") || p.get("wbraid") || (/google/.test(s) && pago)) return "google";
     if (p.get("ttclid") || (/tiktok/.test(s) && pago)) return "tiktok";
+    if (p.get("epik") || (/pinterest/.test(s) && pago)) return "pinterest";
     // El link de la bio de Instagram trae fbclid pero no es anuncio.
     var organico = /social|organic/.test(m) || p.get("utm_content") === "link_in_bio";
     if (/facebook|instagram|meta|^fb$|^ig$/.test(s) && (pago || (p.get("fbclid") && !organico))) return "meta";
@@ -90,6 +92,7 @@
       gbraid: getCookie("sup_gbraid"),
       wbraid: getCookie("sup_wbraid"),
       ttclid: getCookie("sup_ttclid"),
+      epik: getCookie("sup_epik"),
       fbclid: getCookie("sup_fbclid"),
       utm_source: getCookie("sup_utm_source"),
       utm_medium: getCookie("sup_utm_medium"),
@@ -165,6 +168,7 @@
       gbraid: attr.gbraid,
       wbraid: attr.wbraid,
       ttclid: attr.ttclid,
+      epik: attr.epik,
       fbclid: attr.fbclid,
       user_data: userData(opts.email, opts.phone),
       utm_source: attr.utm_source,

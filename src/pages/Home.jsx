@@ -50,6 +50,7 @@ const anotarAds = (p) => {
     if (p.get("msclkid") || (/bing|microsoft/.test(s) && pago)) ads = "bing";
     else if (p.get("gclid") || p.get("gbraid") || p.get("wbraid") || (/google/.test(s) && pago)) ads = "google";
     else if (p.get("ttclid") || (/tiktok/.test(s) && pago)) ads = "tiktok";
+    else if (p.get("epik") || (/pinterest/.test(s) && pago)) ads = "pinterest";
     else if (/facebook|instagram|meta|^fb$|^ig$/.test(s) && (pago || (p.get("fbclid") && !organico))) ads = "meta";
     if (ads) document.cookie = "sup_ads=" + ads + "; max-age=" + 30 * 86400 + "; path=/; SameSite=Lax; Secure";
   } catch { /* nunca bloquear */ }
@@ -58,7 +59,7 @@ const anotarAds = (p) => {
 const capturarAtribucion = () => {
   try {
     const p = new URLSearchParams(window.location.search);
-    const campos = ["fbclid", "gclid", "gbraid", "wbraid", "msclkid", "ttclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+    const campos = ["fbclid", "gclid", "gbraid", "wbraid", "msclkid", "ttclid", "epik", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
     const nuevo = {};
     campos.forEach((c) => { const v = p.get(c); if (v) nuevo[c] = v; });
 
@@ -85,6 +86,7 @@ const leerAtribucion = () => {
     gbraid: a.gbraid || null, // Google Ads en iPhone o apps, cuando no hay gclid
     wbraid: a.wbraid || null,
     ttclid: a.ttclid || null, // TikTok Ads
+    epik: a.epik || null, // Pinterest Ads
     msclkid: a.msclkid || null, // Microsoft Ads (Bing), desde el 1/11/2026
     utm_source: a.utm_source || null,
     utm_medium: a.utm_medium || null,
@@ -265,10 +267,15 @@ export default function Home() {
     // trajo al lead. Si no vino de ads, queda solo el ref con el click_id.
     const refParts = [codigo];
     if (clickId && clickId !== codigo) refParts.push(clickId);
-    if (attr.gclid) refParts.push(`gclid:${attr.gclid}`);
-    if (attr.fbclid) refParts.push(`fbclid:${attr.fbclid}`);
-    if (attr.ttclid) refParts.push(`ttclid:${attr.ttclid}`);
-    if (attr.msclkid) refParts.push(`msclkid:${attr.msclkid}`);
+    // Si el último anuncio fue de Pinterest va solo el epik (un gclid viejo le daría el lead a Google).
+    if (/(?:^|; )sup_ads=pinterest(?:;|$)/.test(document.cookie)) {
+      if (attr.epik) refParts.push(`epik:${attr.epik}`);
+    } else {
+      if (attr.gclid) refParts.push(`gclid:${attr.gclid}`);
+      if (attr.fbclid) refParts.push(`fbclid:${attr.fbclid}`);
+      if (attr.ttclid) refParts.push(`ttclid:${attr.ttclid}`);
+      if (attr.msclkid) refParts.push(`msclkid:${attr.msclkid}`);
+    }
     lines.push("");
     lines.push(`(ref: ${refParts.join(" · ")})`);
 
@@ -424,7 +431,7 @@ export default function Home() {
         // y al pie del mensaje de WhatsApp, no hace falta persistirlo aca.
         // Si algun dia se agrega la columna, volver a incluirlo.
         // msclkid (Microsoft Ads) tampoco tiene columna: va solo a la huella del sistema.
-        const { gclid: _gclidNoGuardado, msclkid: _msclkidNoGuardado, gbraid: _gbraidNoGuardado, wbraid: _wbraidNoGuardado, ttclid: _ttclidNoGuardado, ...atribucionParaGuardar } = atribucion;
+        const { gclid: _gclidNoGuardado, msclkid: _msclkidNoGuardado, gbraid: _gbraidNoGuardado, wbraid: _wbraidNoGuardado, ttclid: _ttclidNoGuardado, epik: _epikNoGuardado, ...atribucionParaGuardar } = atribucion;
         const { error: errInsert } = await supabase.from("quotes").insert({
           codigo,
           producto: productos.join(", "),
