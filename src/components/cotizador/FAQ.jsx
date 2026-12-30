@@ -4,7 +4,7 @@ import { Plus, Minus } from "lucide-react";
 const FAQS = [
   {
     q: "¿Dónde están los showrooms de Suplacard?",
-    a: "Suplacard tiene 5 showrooms en Buenos Aires: Palermo (Guatemala 5687), Belgrano (Av. Forest 1184), Floresta (Av. Mariano Acosta 951), Martínez (Av. Edison 2805) y Lomas de Zamora (Av. H. Yrigoyen 9702).",
+    a: "Suplacard tiene 4 showrooms en Buenos Aires: Belgrano (Av. Forest 1184), Floresta (Av. Mariano Acosta 951), Martínez (Av. Edison 2805) y Lomas de Zamora (Av. H. Yrigoyen 9702). Próximamente también en Núñez (Av. del Libertador 6501).",
   },
   {
     q: "¿Puedo pedir presupuesto sin tener plano ni medidas?",
